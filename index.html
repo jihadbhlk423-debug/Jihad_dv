@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123c35">
+<meta name="description" content="إدارة طلبات الدليفري وتسجيل التوصيلات">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Delivery Jihad BK</title>
+<style>
+:root{--g:#123c35;--g2:#1d6657;--bg:#f2f6f3;--card:#fff;--muted:#68756f;--line:#e1e9e4;--red:#a43a32}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#17231f;padding-bottom:env(safe-area-inset-bottom)}
+header{background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;padding:23px 18px 27px;border-radius:0 0 23px 23px}
+header h1{margin:0 0 4px;font-size:24px}header p{margin:0;color:#d9e9e3;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:-7px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 5px;text-align:center}
+.stat b{display:block;font-size:23px;color:var(--g)}.stat span{font-size:11px;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:17px;padding:15px;margin-top:13px}
+h2{font-size:17px;margin:0 0 12px}.field{margin:9px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+input,textarea{width:100%;border:1px solid #d4dfd8;border-radius:10px;padding:12px;font:inherit;font-size:15px;background:#fff;color:#17231f}
+textarea{min-height:68px;resize:vertical}
+button{border:0;border-radius:10px;padding:11px 13px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--g);color:white;width:100%;margin-top:4px}
+.soft{background:#eaf2ee;color:var(--g)}.danger{background:#fbeceb;color:var(--red)}.success{background:#e5f4e9;color:#17613b}
+.tools{display:flex;gap:7px;flex-wrap:wrap}.tools button{flex:1;min-width:calc(50% - 7px);font-size:12px}
+.hint{font-size:12px;color:var(--muted);line-height:1.6;margin:8px 0 0}
+.notice{background:#fff8e9;border:1px solid #f0dfb9;color:#745019;border-radius:11px;padding:10px;font-size:12px;line-height:1.6;margin-top:9px}
+.order{border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0;background:#fff}
+.orderhead{display:flex;justify-content:space-between;gap:8px;align-items:start}.order h3{font-size:15px;margin:0}.order p{font-size:12px;color:var(--muted);margin:5px 0;overflow-wrap:anywhere}
+.tag{font-size:11px;border-radius:18px;padding:5px 8px;background:#fff1d9;color:#80520e;white-space:nowrap}.tag.done{background:#e4f4e9;color:#17613b}
+.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.actions a,.actions button{font-size:12px;text-decoration:none;padding:9px 10px;border-radius:9px;font-weight:700}
+.actions a{background:#eaf0ff;color:#244d9b}.editbox{display:none;position:fixed;inset:0;background:#0008;z-index:20;padding:16px;overflow:auto}.editbox.show{display:block}.editcard{max-width:560px;margin:5vh auto;background:#fff;border-radius:17px;padding:17px;box-shadow:0 12px 40px #0003}.edithead{display:flex;justify-content:space-between;align-items:center;gap:8px}.edithead h2{margin:0}.editbuttons{display:flex;gap:8px;margin-top:12px}.editbuttons button{flex:1}
+.empty{text-align:center;color:var(--muted);padding:18px 8px;font-size:13px}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;font-size:12px;padding:10px 5px}.tabs button.active{background:var(--g);color:white}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
+@media(min-width:600px){main{padding:20px}.panel{padding:19px}}
+</style>
+</head>
+<body>
+<header><h1>🚚 Delivery Jihad BK</h1><p>طلباتك وسجلّ التوصيل بالتاريخ والساعة</p></header>
+<main>
+<section class="stats">
+<div class="stat"><b id="pendingN">0</b><span>بعدا ما وصلت</span></div>
+<div class="stat"><b id="doneN">0</b><span>وصلت اليوم</span></div>
+<div class="stat"><b id="totalN">0</b><span>كل الطلبات</span></div>
+</section>
+<section class="panel">
+<h2>➕ إضافة طلب من واتساب</h2>
+<div class="field"><label>اسم الزبون</label><input id="name" placeholder="اختياري"></div>
+<div class="field"><label>رقم الهاتف</label><input id="phone" inputmode="tel" placeholder="اختياري"></div>
+<div class="field"><label>سعر الطلبية بالدولار ($)</label><input id="price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="مثلاً 15.50"></div>
+<div class="field"><label>رابط اللوكيشن من واتساب</label><textarea id="link" placeholder="الصق رابط Google Maps أو الإحداثيات"></textarea></div>
+<div class="field"><label>ملاحظات</label><input id="notes" placeholder="الطابق أو أقرب دلالة (اختياري)"></div>
+<button class="primary" id="add">حفظ الطلب</button>
+<p class="hint">واتساب ← افتح اللوكيشن ← مشاركة ← نسخ الرابط ← الصقه هون.</p>
+<div class="notice">التاريخ والساعة بينحفظوا تلقائياً عند إضافة الطلب، وبينحفظ تاريخ وساعة التسليم لما تضغط «وصل».</div>
+</section>
+<section class="panel" style="text-align:center;background:#edf7f0;border-color:#cfe4d5"><div style="font-size:13px;color:#426452">💵 مجموع الطلبيات الواصلة</div><div id="deliveredTotal" style="font-size:30px;font-weight:800;color:#123c35" dir="ltr">$0.00</div><div class="hint">مجموع أسعار كل الطلبات التي تم تعليمها «وصل»</div></section>
+<section class="panel">
+<h2>📋 سجل الطلبات</h2>
+<div class="field"><label for="search">🔎 البحث عن زبون بالاسم أو رقم الهاتف</label><input id="search" type="search" placeholder="اكتب اسم الزبون أو رقم الهاتف..." autocomplete="off"></div>
+<div class="tabs">
+<button class="active" data-filter="pending">بعدا ما وصلت</button>
+<button data-filter="done">وصلت</button>
+<button data-filter="all">الكل</button>
+</div>
+<div class="tools">
+<button class="soft" id="closeBatch">📦 إنهاء المجموعة وفتح مجموعة جديدة</button>
+<button class="soft" id="sort">رتّب من الأقرب (حسب الطرق)</button>
+<button class="soft" id="loc">حدّد موقعي</button>
+<button class="soft" id="export">⬇️ تنزيل نسخة احتياطية</button>
+<button class="soft" id="restore">♻️ استرجاع نسخة احتياطية</button>
+<input id="backupFile" type="file" accept=".json,application/json" hidden>
+<button class="soft" id="install" hidden>تثبيت على الهاتف</button>
+</div>
+<p class="hint" id="status">الطلبات محفوظة على هيدا الجهاز. اعمل نسخة احتياطية بين فترة وفترة.</p>
+<div id="list"><div class="empty">ما في طلبات بعد.</div></div>
+</section>
+<section class="panel">
+<h2>🗂️ المجموعات السابقة</h2>
+<p class="hint">كل مجموعة بتنحفظ بتاريخها وعدد طلباتها ومجموع المبالغ، وبتقدر ترجع تشوف تفاصيلها.</p>
+<div id="archiveList"><div class="empty">ما في مجموعات محفوظة بعد.</div></div>
+</section>
+<footer>Delivery Jihad BK • نسخة شخصية</footer>
+</main>
+<div class="editbox" id="editBox" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+ <div class="editcard">
+  <div class="edithead"><h2 id="editTitle">✏️ تعديل الطلب</h2><button class="soft" id="closeEdit" type="button">✕</button></div>
+  <div class="field"><label for="editName">اسم الزبون</label><input id="editName"></div>
+  <div class="field"><label for="editPhone">رقم الهاتف</label><input id="editPhone" inputmode="tel"></div>
+  <div class="field"><label for="editPrice">سعر الطلبية بالدولار ($)</label><input id="editPrice" type="number" min="0" step="0.01" inputmode="decimal"></div>
+  <div class="field"><label for="editLink">رابط اللوكيشن أو الإحداثيات</label><textarea id="editLink"></textarea></div>
+  <div class="field"><label for="editNotes">ملاحظات</label><input id="editNotes"></div>
+  <div class="editbuttons"><button class="primary" id="saveEdit" type="button">حفظ التعديل</button><button class="soft" id="cancelEdit" type="button">إلغاء</button></div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='abu_ali_delivery_v2';
+const ARCHIVE_KEY='delivery_jihad_bk_archives_v1';
+let archivedBatches=[];
+try{archivedBatches=JSON.parse(localStorage.getItem(ARCHIVE_KEY)||'[]')}catch(e){archivedBatches=[]}
+let orders=[];
+try{orders=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){orders=[]}
+let filter='pending', current=null, installPrompt=null;
+let roadDistances={};
+let searchTerm='', editingId=null;
+function normalizeDigits(value){
+ return String(value||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+}
+function normalizeName(value){
+ return normalizeDigits(value).toLocaleLowerCase('ar').trim();
+}
+
+function persist(){localStorage.setItem(KEY,JSON.stringify(orders));render()}
+function persistArchives(){localStorage.setItem(ARCHIVE_KEY,JSON.stringify(archivedBatches))}
+function date(v){return v?new Date(v).toLocaleString('ar-LB',{dateStyle:'medium',timeStyle:'short'}):'—'}
+function parseCoords(s){
+ let m;
+ const pats=[/@(-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)/,/!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)/,/^\s*(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/];
+ for(const p of pats){m=s.match(p);if(m){let lat=+m[1],lng=+m[2];if(Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng}}}
+ m=s.match(/(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/);
+ if(m){let lat=+m[1],lng=+m[2];if(Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng}}
+ return null;
+}
+function km(a,b){const r=Math.PI/180,R=6371,d1=(b.lat-a.lat)*r,d2=(b.lng-a.lng)*r,q=Math.sin(d1/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(d2/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+function add(){
+ let link=$('link').value.trim();if(!link){alert('الصق رابط اللوكيشن أولاً');return}
+ let price=Number($('price').value);if($('price').value.trim()===''||!Number.isFinite(price)||price<0){alert('أدخل سعر الطلبية بالدولار بشكل صحيح');return}
+ orders.unshift({id:Date.now().toString(),name:$('name').value.trim()||'طلب جديد',phone:$('phone').value.trim(),link,notes:$('notes').value.trim(),price,coords:parseCoords(link),createdAt:new Date().toISOString(),deliveredAt:null,done:false});
+ ['name','phone','link','notes','price'].forEach(x=>$(x).value='');filter='pending';document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));persist();
+ if(!orders[0].coords)alert('انحفظ الطلب. إذا ما ظهر الترتيب حسب المسافة، جرّب تلصق الإحداثيات بصيغة 33.XXXXX, 35.XXXXX.');
+}
+function render(){
+ $('pendingN').textContent=orders.filter(o=>!o.done).length;
+ let today=new Date().toDateString();
+ $('doneN').textContent=orders.filter(o=>o.done&&o.deliveredAt&&new Date(o.deliveredAt).toDateString()===today).length;
+ $('totalN').textContent=orders.length;
+ const deliveredTotal=orders.filter(o=>o.done).reduce((sum,o)=>sum+(Number(o.price)||0),0);
+ $('deliveredTotal').textContent='$'+deliveredTotal.toFixed(2);
+ let arr=orders.filter(o=>{
+  const statusMatch=filter==='all'||(filter==='done'?o.done:!o.done);
+  if(!statusMatch)return false;
+  if(!searchTerm)return true;
+  const name=normalizeName(o.name);
+  const phone=normalizeDigits(o.phone).replace(/\D/g,'');
+  const queryDigits=searchTerm.replace(/\D/g,'');
+  return name.includes(searchTerm)||(queryDigits.length>0&&phone.includes(queryDigits));
+ });
+ if(current)arr.sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;const da=roadDistances[a.id],db=roadDistances[b.id];if(da==null&&db==null)return 0;if(da==null)return 1;if(db==null)return -1;return da-db});
+ let root=$('list');root.innerHTML='';
+ renderArchives();
+ if(!arr.length){root.innerHTML='<div class="empty">'+(searchTerm?'ما لقينا زبون بهالاسم أو الرقم.':'ما في طلبات بهالقائمة.')+'</div>';return}
+ arr.forEach(o=>{
+  let el=document.createElement('article');el.className='order';
+  let head=document.createElement('div');head.className='orderhead';
+  let info=document.createElement('div'),h=document.createElement('h3');h.textContent=o.name;info.append(h);
+  let p=document.createElement('p');p.textContent=[o.phone,o.notes].filter(Boolean).join(' • ')||'بدون تفاصيل إضافية';info.append(p);
+  let tag=document.createElement('span');tag.className='tag'+(o.done?' done':'');tag.textContent=o.done?'✓ وصلت':'قيد التوصيل';head.append(info,tag);el.append(head);
+  let priceLine=document.createElement('p');priceLine.style.cssText='font-size:15px;font-weight:800;color:#123c35';priceLine.textContent='💵 سعر الطلبية: $'+(Number(o.price)||0).toFixed(2);el.append(priceLine);
+  let dates=document.createElement('p');dates.textContent='تاريخ الإضافة: '+date(o.createdAt)+(o.done?' | تاريخ التسليم: '+date(o.deliveredAt):'');el.append(dates);
+  if(current&&o.coords){let dist=document.createElement('p');dist.textContent='المسافة المباشرة: '+km(current,o.coords).toFixed(1)+' كم';el.append(dist)}
+  let acts=document.createElement('div');acts.className='actions';
+  let a=document.createElement('a');a.textContent='افتح بالخريطة';a.href=o.coords?`https://www.google.com/maps/dir/?api=1&destination=${o.coords.lat},${o.coords.lng}`:o.link;a.target='_blank';a.rel='noopener';acts.append(a);
+  if(o.phone){let w=document.createElement('a');w.textContent='واتساب';w.href='https://wa.me/'+o.phone.replace(/\D/g,'');w.target='_blank';w.rel='noopener';acts.append(w)}
+  let edit=document.createElement('button');edit.className='soft';edit.textContent='✏️ تعديل';edit.onclick=()=>openEdit(o.id);acts.append(edit);
+  let done=document.createElement('button');done.className=o.done?'soft':'success';done.textContent=o.done?'إلغاء علامة الوصول':'✓ وصل';done.onclick=()=>{o.done=!o.done;o.deliveredAt=o.done?new Date().toISOString():null;persist()};acts.append(done);
+  let del=document.createElement('button');del.className='danger';del.textContent='حذف';del.onclick=()=>{if(confirm('متأكد بدك تحذف الطلب نهائياً؟')){orders=orders.filter(x=>x.id!==o.id);persist()}};acts.append(del);
+  el.append(acts);root.append(el);
+ });
+ renderArchives();
+}
+
+function renderArchives(){
+ const root=$('archiveList');if(!root)return;root.innerHTML='';
+ if(!archivedBatches.length){root.innerHTML='<div class="empty">ما في مجموعات محفوظة بعد.</div>';return}
+ archivedBatches.forEach((batch,index)=>{
+  const box=document.createElement('details');box.className='order';
+  const summary=document.createElement('summary');summary.style.cssText='font-weight:800;cursor:pointer;color:#123c35';
+  summary.textContent='المجموعة '+(archivedBatches.length-index)+' — '+date(batch.closedAt);
+  box.append(summary);
+  const info=document.createElement('p');
+  info.textContent='عدد الطلبات: '+batch.orderCount+' | وصلت: '+batch.deliveredCount+' | بقيت غير واصلة: '+batch.pendingCount+' | مجموع الواصل: $'+Number(batch.deliveredTotal||0).toFixed(2);
+  box.append(info);
+  (batch.orders||[]).forEach(o=>{
+   const line=document.createElement('p');
+   line.textContent=(o.name||'طلب')+' — $'+Number(o.price||0).toFixed(2)+' — '+(o.done?'وصلت':'ما وصلت')+' — أضيفت: '+date(o.createdAt)+(o.done?' — تسليم: '+date(o.deliveredAt):'');
+   box.append(line);
+  });
+  root.append(box);
+ });
+}
+
+function closeBatch(){
+ if(!orders.length){alert('ما في طلبات حالية لإنهاء مجموعتها.');return}
+ const delivered=orders.filter(o=>o.done);
+ const total=delivered.reduce((sum,o)=>sum+(Number(o.price)||0),0);
+ const closedAt=new Date().toISOString();
+ if(!confirm('بدك تنهي المجموعة الحالية وتحفظها؟\\nعدد الطلبات: '+orders.length+'\\nالطلبات الواصلة: '+delivered.length+'\\nمجموع الواصل: $'+total.toFixed(2)+'\\n\\nرح تفتح مجموعة جديدة فارغة، والمجموعة القديمة بتبقى محفوظة.'))return;
+ archivedBatches.unshift({
+  id:Date.now().toString(),closedAt,orderCount:orders.length,
+  deliveredCount:delivered.length,pendingCount:orders.length-delivered.length,
+  deliveredTotal:total,orders:JSON.parse(JSON.stringify(orders))
+ });
+ persistArchives();orders=[];localStorage.setItem(KEY,JSON.stringify(orders));
+ filter='pending';searchTerm='';$('search').value='';
+ document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+ render();alert('انحفظت المجموعة القديمة وفتحت مجموعة جديدة من الصفر.');
+}
+
+async function sortByRoadDistance(){
+ if(!current){alert('حدّد موقعك أولاً');return}
+ const targets=orders.filter(o=>!o.done&&o.coords);
+ if(!targets.length){alert('ما في طلبات عندها إحداثيات واضحة.');return}
+ if(targets.length>99){alert('حالياً ترتيب الطرق بيدعم حتى 99 طلب عند كل عملية.');return}
+ const button=$('sort');button.disabled=true;button.textContent='⏳ عم نحسب مسافة الطرق...';
+ $('status').textContent='عم نحسب المسافة حسب شبكة الطرق للسيارات، مش بخط مستقيم...';
+ try{
+  const points=[current,...targets.map(o=>o.coords)];
+  const coordinates=points.map(p=>p.lng+','+p.lat).join(';');
+  const url='https://router.project-osrm.org/table/v1/driving/'+coordinates+'?sources=0&annotations=distance,duration';
+  const response=await fetch(url);
+  if(!response.ok)throw new Error('routing service unavailable');
+  const data=await response.json();
+  if(data.code!=='Ok'||!data.distances||!data.distances[0])throw new Error('no route');
+  roadDistances={};
+  targets.forEach((o,i)=>{const d=data.distances[0][i+1];if(d!=null)roadDistances[o.id]=d});
+  filter='pending';document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+  $('status').textContent='تم ترتيب الطلبات حسب مسافة القيادة على الطرق. اضغط «افتح بالخريطة» لبدء الملاحة.';
+  render();
+ }catch(err){
+  $('status').textContent='ما قدرنا نحسب مسافة الطرق حالياً. تأكد من الإنترنت وحاول مجدداً.';
+  alert('تعذّر حساب مسافة الطرق. جرّب بعد شوي وتأكد من اتصال الإنترنت.');
+ }finally{button.disabled=false;button.textContent='رتّب من الأقرب (حسب الطرق)'}
+}
+
+function openEdit(id){
+ const o=orders.find(x=>x.id===id);if(!o)return;
+ editingId=id;$('editName').value=o.name||'';$('editPhone').value=o.phone||'';
+ $('editPrice').value=Number(o.price)||0;$('editLink').value=o.link||'';$('editNotes').value=o.notes||'';
+ $('editBox').classList.add('show');$('editName').focus();
+}
+function closeEdit(){editingId=null;$('editBox').classList.remove('show')}
+function saveEdit(){
+ const o=orders.find(x=>x.id===editingId);if(!o)return;
+ const link=$('editLink').value.trim(),priceText=$('editPrice').value.trim(),price=Number(priceText);
+ if(!link){alert('أدخل رابط اللوكيشن أو الإحداثيات');return}
+ if(priceText===''||!Number.isFinite(price)||price<0){alert('أدخل سعر الطلبية بالدولار بشكل صحيح');return}
+ o.name=$('editName').value.trim()||'طلب جديد';o.phone=$('editPhone').value.trim();
+ o.price=price;o.link=link;o.notes=$('editNotes').value.trim();o.coords=parseCoords(link);
+ closeEdit();persist();
+}
+$('saveEdit').onclick=saveEdit;$('closeEdit').onclick=closeEdit;$('cancelEdit').onclick=closeEdit;
+$('editBox').addEventListener('click',e=>{if(e.target===$('editBox'))closeEdit()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('editBox').classList.contains('show'))closeEdit()});
+
+$('search').addEventListener('input',e=>{searchTerm=normalizeName(e.target.value);render()});
+$('add').onclick=add;
+$('closeBatch').onclick=closeBatch;
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
+$('loc').onclick=()=>{if(!navigator.geolocation){alert('المتصفح ما بيدعم تحديد الموقع');return}navigator.geolocation.getCurrentPosition(p=>{current={lat:p.coords.latitude,lng:p.coords.longitude};roadDistances={};$('status').textContent='تم تحديد موقعك الحالي. اضغط «رتّب من الأقرب».';render()},()=>alert('اسمح للمتصفح باستخدام موقعك وجرب مجدداً.'),{enableHighAccuracy:true,timeout:15000})};
+$('sort').onclick=sortByRoadDistance;
+$('export').onclick=()=>{
+ const backup={app:'Delivery Jihad BK',version:1,exportedAt:new Date().toISOString(),currentOrders:orders,archivedBatches};
+ const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='delivery-jihad-bk-backup-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ $('status').textContent='تم تجهيز النسخة الاحتياطية للتنزيل.';
+};
+$('restore').onclick=()=>{$('backupFile').value='';$('backupFile').click()};
+$('backupFile').onchange=async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{
+  if(file.size>10*1024*1024)throw new Error('حجم الملف كبير (الحد الأقصى 10 ميغابايت).');
+  const data=JSON.parse(await file.text());
+  const restoredOrders=data.currentOrders;
+  const restoredArchives=data.archivedBatches;
+  if(!Array.isArray(restoredOrders)||!Array.isArray(restoredArchives))
+   throw new Error('هيدا الملف مش نسخة احتياطية صحيحة من التطبيق.');
+  const validOrder=o=>o&&typeof o==='object'&&typeof o.id==='string'&&typeof o.link==='string';
+  if(!restoredOrders.every(validOrder))throw new Error('بيانات الطلبات داخل النسخة غير مكتملة أو غير صحيحة.');
+  if(!restoredArchives.every(b=>b&&typeof b==='object'&&Array.isArray(b.orders)&&b.orders.every(validOrder)))
+   throw new Error('بيانات المجموعات المحفوظة داخل النسخة غير صحيحة.');
+  const count=restoredOrders.length+restoredArchives.reduce((n,b)=>n+b.orders.length,0);
+  if(!confirm('رح يتم استبدال الطلبات الحالية والمجموعات المحفوظة بالبيانات الموجودة بالنسخة الاحتياطية.\nعدد السجلات: '+count+'\n\nقبل المتابعة، نزّل نسخة احتياطية من بياناتك الحالية إذا بدك تحتفظ فيها.\nمتأكد بدك تسترجع النسخة؟'))return;
+  localStorage.setItem(KEY,JSON.stringify(restoredOrders));
+  localStorage.setItem(ARCHIVE_KEY,JSON.stringify(restoredArchives));
+  orders=restoredOrders;archivedBatches=restoredArchives;
+  filter='pending';searchTerm='';$('search').value='';
+  document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+  roadDistances={};render();
+  $('status').textContent='✓ تم استرجاع النسخة الاحتياطية بنجاح. عدد الطلبات الحالية: '+orders.length+'، والمجموعات السابقة: '+archivedBatches.length+'.';
+  alert('تم استرجاع النسخة الاحتياطية بنجاح.');
+ }catch(err){alert('ما قدرنا نسترجع النسخة: '+(err.message||'ملف غير صالح'))}
+ finally{e.target.value=''}
+};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
+$('install').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install').hidden=true};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();
+</script>
+</body></html>
